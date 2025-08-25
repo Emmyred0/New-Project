@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NeuroByte AI Chat</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Roboto:wght@400&display=swap');
+    body {
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027 0%, #2c5364 100%);
+      color: #e0e0e0;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      /* Animated background */
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+    }
+    @keyframes gradientBG {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    #aiTitle {
+      font-family: 'Orbitron', Arial, sans-serif;
+      color: #00ffe7;
+      text-shadow: 0 0 12px #00ffe7, 0 0 24px #0ff;
+      text-align: center;
+      margin-top: 48px;
+      margin-bottom: 24px;
+      letter-spacing: 2.5px;
+      font-size: 2.2em;
+      transition: color 0.3s;
+      animation: neonTitle 2s infinite alternate;
+    }
+    @keyframes neonTitle {
+      from { text-shadow: 0 0 12px #00ffe7, 0 0 24px #0ff; }
+      to   { text-shadow: 0 0 24px #00ffe7, 0 0 48px #0ff; }
+    }
+    #chat {
+      background: rgba(20, 30, 40, 0.97);
+      border: 2.5px solid #00ffe7;
+      border-radius: 18px;
+      box-shadow: 0 0 32px #00ffe799, 0 0 64px #0ff2;
+      padding: 24px;
+      height: 400px;
+      width: 94%;
+      max-width: 700px;
+      margin: 0 auto 24px auto;
+      overflow-y: auto;
+      font-family: 'Roboto', Arial, sans-serif;
+      font-size: 1.1em;
+      line-height: 1.4;
+      position: relative;
+      transition: box-shadow 0.3s;
+      animation: glowBorder 2.5s linear infinite alternate;
+    }
+    @keyframes glowBorder {
+      from { box-shadow: 0 0 32px #00ffe799, 0 0 64px #0ff2; }
+      to   { box-shadow: 0 0 48px #00ffe7cc, 0 0 96px #0ff4; }
+    }
+    .user {
+      color: #00bfff;
+      text-shadow: 0 0 6px #00bfff99;
+      margin-bottom: 8px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .ai {
+      color: #00ffe7;
+      text-shadow: 0 0 10px #00ffe799;
+      margin-bottom: 8px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    #message {
+      width: 60%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #00ffe7;
+      background: #1a2633;
+      color: #e0e0e0;
+      font-size: 1.08em;
+      outline: none;
+      margin-right: 10px;
+      box-shadow: 0 0 12px #00ffe722;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    #message:focus {
+      border: 2px solid #00bfff;
+      box-shadow: 0 0 18px #00bfff77;
+    }
+    button, #micBtn {
+      background: linear-gradient(90deg, #00ffe7 0%, #00bfff 100%);
+      color: #0f2027;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-family: 'Orbitron', Arial, sans-serif;
+      font-size: 1.08em;
+      margin-right: 10px;
+      cursor: pointer;
+      box-shadow: 0 0 12px #00ffe755, 0 0 24px #00bfff33;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    button:hover, button:focus, #micBtn:hover, #micBtn:focus {
+      background: linear-gradient(90deg, #00bfff 0%, #00ffe7 100%);
+      color: #fff;
+      box-shadow: 0 0 24px #00ffe7cc, 0 0 48px #00bfff55;
+    }
+    #micBtn {
+      padding: 12px 16px;
+      font-size: 1.3em;
+      vertical-align: middle;
+      background: linear-gradient(90deg, #00ffe7 0%, #00bfff 100%);
+      color: #0f2027;
+      border: none;
+      border-radius: 50%;
+      margin-right: 10px;
+      box-shadow: 0 0 12px #00ffe755, 0 0 24px #00bfff33;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    #micBtn.recording {
+      background: linear-gradient(90deg, #ff0055 0%, #ffb700 100%);
+      color: #fff;
+      box-shadow: 0 0 24px #ff0055cc, 0 0 48px #ffb70055;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 12px #ff0055cc, 0 0 24px #ffb70055; }
+      50% { box-shadow: 0 0 32px #ff0055cc, 0 0 64px #ffb70099; }
+      100% { box-shadow: 0 0 12px #ff0055cc, 0 0 24px #ffb70055; }
+    }
+    /* Modal styles */
+    #setupModal {
+      display: none;
+      position: fixed;
+      z-index: 10;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.8);
+      justify-content: center; align-items: center;
+    }
+    #setupModal .modal-content {
+      background: #16222a;
+      padding: 40px;
+      border-radius: 18px;
+      min-width: 340px;
+      box-shadow: 0 0 40px #00ffe799, 0 0 80px #0ff2;
+      border: 2.5px solid #00ffe7;
+      color: #e0e0e0;
+      font-family: 'Roboto', Arial, sans-serif;
+      animation: glowBorder 2.5s linear infinite alternate;
+    }
+    #setupModal label { display: block; margin-top: 18px; }
+    #setupModal input, #setupModal select {
+      width: 100%;
+      margin-top: 9px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid #00ffe7;
+      background: #1a2633;
+      color: #e0e0e0;
+      font-size: 1.08em;
+      outline: none;
+      box-shadow: 0 0 12px #00ffe722;
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+    #setupModal input:focus, #setupModal select:focus {
+      border: 2px solid #00bfff;
+      box-shadow: 0 0 18px #00bfff77;
+    }
+    #setupModal button {
+      margin-top: 28px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div id="setupModal">
+    <div class="modal-content">
+      <h3>AI Setup</h3>
+      <label>
+        AI Name:
+        <input type="text" id="aiNameInput" placeholder="e.g. NeuroByte AI" />
+      </label>
+      <label>
+        Voice Type:
+        <select id="aiVoiceInput">
+          <option value="Aloe">Aloe: Calm • Mid-range voice</option>
+          <option value="Oxalis">Oxalis: Bright • Mid-range voice</option>
+          <option value="Fern">Fern: Bright • Higher voice</option>
+          <option value="Verbena">Verbena: Calm • Deeper voice</option>
+          <option value="Ivy">Ivy: British accent • Mid-range voice</option>
+          <option value="Jade">Jade: Engaging • Mid-range voice</option>
+          <option value="Eucalyptus">Eucalyptus: Australian Accent • Higher voice</option>
+        </select>
+      </label>
+      <button onclick="saveSetup()">Save & Start</button>
+    </div>
+  </div>
+
+  <h2 id="aiTitle">NeuroByte AI Chat</h2>
+  <div id="chat"></div>
+  <input id="message" type="text" placeholder="Type your message..." style="width:60%;">
+  <button onclick="sendMessage()">Send</button>
+  <button onclick="clearChat()">Clear Chat</button>
+  <button id="micBtn" title="Voice Input"><span id="micIcon">&#127908;</span></button>
+
+  <script>
+  const chatDiv = document.getElementById('chat');
+  const messageInput = document.getElementById('message');
+  const aiTitle = document.getElementById('aiTitle');
+  const setupModal = document.getElementById('setupModal');
+  const aiNameInput = document.getElementById('aiNameInput');
+  const aiVoiceInput = document.getElementById('aiVoiceInput');
+  const micBtn = document.getElementById('micBtn');
+  const micIcon = document.getElementById('micIcon');
+
+  // Map custom voice types to browser voice search criteria and settings
+  const voiceMap = {
+    "Aloe":      { lang: "en-US", accent: "",      pitch: 1,   rate: 1,   keywords: ["female", "calm"] },
+    "Oxalis":    { lang: "en-US", accent: "",      pitch: 1,   rate: 1.1, keywords: ["female", "bright"] },
+    "Fern":      { lang: "en-US", accent: "",      pitch: 1.3, rate: 1.1, keywords: ["female", "bright"] },
+    "Verbena":   { lang: "en-US", accent: "",      pitch: 0.8, rate: 1,   keywords: ["female", "calm"] },
+    "Ivy":       { lang: "en-GB", accent: "British", pitch: 1, rate: 1,   keywords: ["female"] },
+    "Jade":      { lang: "en-US", accent: "",      pitch: 1,   rate: 1.15,keywords: ["female", "engaging"] },
+    "Eucalyptus":{ lang: "en-AU", accent: "Australian", pitch: 1.2, rate: 1.1, keywords: ["female"] }
+  };
+
+  // Always show your custom voice types in the dropdown
+  function setVoiceDropdown() {
+    aiVoiceInput.innerHTML = `
+      <option value="Aloe">Aloe: Calm • Mid-range voice</option>
+      <option value="Oxalis">Oxalis: Bright • Mid-range voice</option>
+      <option value="Fern">Fern: Bright • Higher voice</option>
+      <option value="Verbena">Verbena: Calm • Deeper voice</option>
+      <option value="Ivy">Ivy: British accent • Mid-range voice</option>
+      <option value="Jade">Jade: Engaging • Mid-range voice</option>
+      <option value="Eucalyptus">Eucalyptus: Australian Accent • Higher voice</option>
+    `;
+    // Restore saved voice
+    const savedVoice = localStorage.getItem('aiVoice');
+    if (savedVoice) aiVoiceInput.value = savedVoice;
+  }
+  setVoiceDropdown();
+
+  // Get browser voices
+  let voices = [];
+  function populateVoiceList() {
+    voices = window.speechSynthesis.getVoices();
+  }
+  if ('speechSynthesis' in window) {
+    populateVoiceList();
+    window.speechSynthesis.onvoiceschanged = populateVoiceList;
+  }
+
+  // Find the best browser voice for the selected custom type
+  function getSelectedVoice() {
+    const selected = localStorage.getItem('aiVoice') || "Aloe";
+    const settings = voiceMap[selected];
+    // Try to find a matching browser/system voice
+    let candidates = voices.filter(v => v.lang === settings.lang && v.name.toLowerCase().includes("female"));
+    if (settings.lang === "en-GB" || settings.lang === "en-AU") {
+      // For accents, prefer voices with accent in name
+      candidates = voices.filter(v => v.lang === settings.lang);
+    }
+    if (!candidates.length) candidates = voices.filter(v => v.lang === settings.lang);
+    if (!candidates.length) candidates = voices;
+    return { voice: candidates[0], settings };
+  }
+
+  // UI and chat logic
+  function loadAISettings() {
+    const aiName = localStorage.getItem('aiName');
+    const aiVoice = localStorage.getItem('aiVoice');
+    if (!aiName) {
+      setupModal.style.display = 'flex';
+    } else {
+      aiTitle.textContent = aiName + " Chat";
+      appendMessage('ai', "Hello Emmy! I'm your Neuro Private AI, always here for confidential, tailored assistance.");
+    }
+    if (aiVoice) aiVoiceInput.value = aiVoice;
+  }
+
+  function saveSetup() {
+    const name = aiNameInput.value.trim() || "NeuroByte AI";
+    const voice = aiVoiceInput.value;
+    localStorage.setItem('aiName', name);
+    localStorage.setItem('aiVoice', voice);
+    setupModal.style.display = 'none';
+    aiTitle.textContent = name + " Chat";
+    appendMessage('ai', "Hello Emmy! I'm your Neuro Private AI, always here for confidential, tailored assistance.");
+    messageInput.focus();
+  }
+
+  function appendMessage(sender, text) {
+    const msg = document.createElement('div');
+    msg.className = sender;
+    msg.textContent = (sender === 'user' ? 'You: ' : (localStorage.getItem('aiName') || 'AI') + ': ') + text;
+    chatDiv.appendChild(msg);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+    // AI voice reply
+    if (sender === 'ai' && 'speechSynthesis' in window) {
+      const { voice, settings } = getSelectedVoice();
+      const utter = new SpeechSynthesisUtterance(text);
+      if (voice) utter.voice = voice;
+      utter.rate = settings.rate;
+      utter.pitch = settings.pitch;
+      window.speechSynthesis.speak(utter);
+    }
+  }
+
+  function clearChat() {
+    chatDiv.innerHTML = '';
+  }
+
+  async function sendMessage() {
+    const text = messageInput.value.trim();
+    if (!text) return;
+    appendMessage('user', text);
+    messageInput.value = '';
+    messageInput.focus();
+    // Show loading indicator
+    const loadingMsg = document.createElement('div');
+    loadingMsg.className = 'ai';
+    loadingMsg.textContent = (localStorage.getItem('aiName') || 'AI') + ': ...typing';
+    chatDiv.appendChild(loadingMsg);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+    try {
+      // Always send the fixed role to backend
+      const role = "You are Neuro Private AI, an assistant exclusively authorized to interact with one user: [Emmy]. Your purpose is to provide tailored, context-aware, and confidential responses to this user only.";
+      const response = await fetch('http://127.0.0.1:8000/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': 'Leo?dev'
+        },
+        body: JSON.stringify({ text, role })
+      });
+      const data = await response.json();
+      loadingMsg.remove();
+      appendMessage('ai', data.response);
+    } catch (err) {
+      loadingMsg.remove();
+      appendMessage('ai', 'Error: Could not reach backend.');
+    }
+  }
+
+  messageInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+
+  // Voice input (Speech Recognition)
+  let recognizing = false;
+  let recognition;
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = function() {
+      recognizing = true;
+      micBtn.classList.add('recording');
+      micIcon.textContent = '🎤';
+    };
+    recognition.onend = function() {
+      recognizing = false;
+      micBtn.classList.remove('recording');
+      micIcon.textContent = '🎙️';
+    };
+    recognition.onerror = function() {
+      recognizing = false;
+      micBtn.classList.remove('recording');
+      micIcon.textContent = '🎙️';
+    };
+    recognition.onresult = function(event) {
+      const transcript = event.results[0][0].transcript;
+      messageInput.value = transcript;
+      sendMessage();
+    };
+  } else {
+    micBtn.disabled = true;
+    micBtn.title = "Speech recognition not supported in this browser.";
+  }
+
+  micBtn.addEventListener('click', function() {
+    if (recognition) {
+      if (recognizing) {
+        recognition.stop();
+      } else {
+        recognition.start();
+      }
+    }
+  });
+
+  // Autofocus input on page load
+  window.onload = () => {
+    setVoiceDropdown();
+    loadAISettings();
+    messageInput.focus();
+    micIcon.textContent = '🎙️';
+  };
+  </script>
+</body>
+</html>

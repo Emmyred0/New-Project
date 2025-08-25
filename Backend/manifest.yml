@@ -1,0 +1,11 @@
+---
+applications:
+  - name: neurobyte-ai-backend
+    memory: 256M
+    instances: 1
+    buildpacks:
+      - python_buildpack
+    env:
+      NEUROBYTE_PASSWORD: secret-key-12345
+      AI_NAME: NeuroByte AI
+      ALLOWED_ORIGINS: http://localhost:3000
